@@ -12,8 +12,10 @@ import {
   isAppointmentSlotAvailable,
   updateCalendarAppointment,
 } from "@/lib/googleCalendar";
+import { formatAppointmentDate } from "@/app/Appoinments/appointmentDates";
 import type { AppointmentSettings } from "@/app/types";
 import { getAppointmentSettings } from "@/lib/appointmentSettings";
+import { notifyAppointmentChange } from "@/lib/appointmentMailer";
 import { validateAppointmentLookupCredentials } from "@/app/validations";
 import { MAX_LOOKUP_REQUEST_BYTES } from "@/app/constants";
 
@@ -215,6 +217,22 @@ export async function POST(request: Request) {
         );
       }
       throw error;
+    }
+
+    try {
+      await notifyAppointmentChange({
+        event: "updated",
+        bookingCode: String(appointment.reservation_code),
+        clientName: appointment.customer_name,
+        clientEmail: appointment.customer_email,
+        clientPhone: appointment.customer_phone,
+        serviceName: newCalendarUpdate.serviceNames.join(" + "),
+        dateLabel: formatAppointmentDate(updatedAppointment.date),
+        timeLabel: `${updatedAppointment.time} hs`,
+        priceLabel: `$ ${new Intl.NumberFormat("es-AR").format(updatedAppointment.totalPrice)}`,
+      });
+    } catch (error) {
+      console.error("No se pudo enviar el email de modificación del turno.", error);
     }
 
     return Response.json(

@@ -10,7 +10,9 @@ import {
   getCalendarEventId,
   isAppointmentSlotAvailable,
 } from "@/lib/googleCalendar";
+import { formatAppointmentDate } from "@/app/Appoinments/appointmentDates";
 import { getAppointmentSettings } from "@/lib/appointmentSettings";
+import { notifyAppointmentChange } from "@/lib/appointmentMailer";
 import {
   hasSameOrigin,
   validateCreateAppointmentInput,
@@ -192,6 +194,25 @@ export async function POST(request: Request) {
     const serviceNames = settings.services
       .filter((service) => serviceIds.includes(service.id))
       .map((service) => service.name);
+
+    if (!isRetry) {
+      try {
+        await notifyAppointmentChange({
+          event: "created",
+          bookingCode: String(reservationCode),
+          clientName: customer.name,
+          clientEmail: customer.email,
+          clientPhone: customer.phone,
+          serviceName: serviceNames.join(" + "),
+          dateLabel: formatAppointmentDate(date),
+          timeLabel: `${time} hs`,
+          priceLabel: `$ ${new Intl.NumberFormat("es-AR").format(totalPrice)}`,
+        });
+      } catch (error) {
+        console.error("No se pudo enviar el email de creación del turno.", error);
+      }
+    }
+
     await createCalendarAppointment({
       appointmentId,
       reservationCode,

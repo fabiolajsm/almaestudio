@@ -19,6 +19,17 @@ export function getArgentinaDateKey(date: Date) {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+export function formatAppointmentDate(dateKey: string) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return new Intl.DateTimeFormat("es-AR", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  })
+    .format(new Date(year, month - 1, day))
+    .replace(",", "");
+}
+
 export function getNextAppointmentDate(
   today: string,
   workingDays: number[] = APPOINTMENT_WORKING_DAYS,

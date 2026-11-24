@@ -8,6 +8,9 @@ import {
   deleteCalendarAppointment,
   GoogleCalendarIntegrationError,
 } from "@/lib/googleCalendar";
+import { formatAppointmentDate } from "@/app/Appoinments/appointmentDates";
+import { getAppointmentSettings } from "@/lib/appointmentSettings";
+import { notifyAppointmentChange } from "@/lib/appointmentMailer";
 import { validateAppointmentLookupCredentials } from "@/app/validations";
 import { MAX_LOOKUP_REQUEST_BYTES } from "@/app/constants";
 
@@ -79,6 +82,31 @@ export async function POST(request: Request) {
         { error: "El turno ya no se puede cancelar o no existe." },
         { status: 409 },
       );
+    }
+
+    try {
+      const settings = await getAppointmentSettings();
+      const serviceName = appointment.service_ids
+        .map(
+          (serviceId) =>
+            settings.services.find((service) => service.id === serviceId)
+              ?.name ?? serviceId,
+        )
+        .join(" + ");
+
+      await notifyAppointmentChange({
+        event: "deleted",
+        bookingCode: String(appointment.reservation_code),
+        clientName: appointment.customer_name ?? "",
+        clientEmail: appointment.customer_email ?? email,
+        clientPhone: appointment.customer_phone ?? "",
+        serviceName,
+        dateLabel: formatAppointmentDate(appointment.appointment_date),
+        timeLabel: `${appointment.start_time.slice(0, 5)} hs`,
+        priceLabel: `$ ${new Intl.NumberFormat("es-AR").format(appointment.total_price)}`,
+      });
+    } catch (error) {
+      console.error("No se pudo enviar el email de cancelación del turno.", error);
     }
 
     return Response.json(

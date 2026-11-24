@@ -483,7 +483,7 @@ export default function CreateAppointmentPage() {
           setSelectedTime(null);
         }
         throw new Error(
-          result.error ||
+          (typeof result.error === "string" && result.error) ||
             "No se pudo completar la reserva. Intentá nuevamente.",
         );
       }
@@ -496,7 +496,7 @@ export default function CreateAppointmentPage() {
         code <= 0
       ) {
         throw new Error(
-          result.error ||
+          (typeof result.error === "string" && result.error) ||
             "No se pudo completar la reserva. Intentá nuevamente.",
         );
       }
