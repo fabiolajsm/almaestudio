@@ -95,31 +95,63 @@ export default function ScheduleEditor({
                 <div className={styles.hoursGrid}>
                   <label>
                     Apertura
-                    <input
-                      type="time"
-                      step={SCHEDULE_INPUT_STEP_SECONDS}
-                      value={formatTime(dayConfig.openingTime)}
-                      onChange={(event) =>
-                        updateDaySchedule(value, {
-                          openingTime: parseTime(event.currentTarget.value),
-                        })
-                      }
-                      required
-                    />
+                    <span className={styles.timeInputWrapper}>
+                      <input
+                        className={styles.timeInput}
+                        type="time"
+                        step={SCHEDULE_INPUT_STEP_SECONDS}
+                        value={formatTime(dayConfig.openingTime)}
+                        onChange={(event) =>
+                          updateDaySchedule(value, {
+                            openingTime: parseTime(event.currentTarget.value),
+                          })
+                        }
+                        required
+                      />
+                      <svg
+                        className={styles.timeInputIcon}
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                    </span>
                   </label>
                   <label>
                     Cierre
-                    <input
-                      type="time"
-                      step={SCHEDULE_INPUT_STEP_SECONDS}
-                      value={formatTime(dayConfig.closingTime)}
-                      onChange={(event) =>
-                        updateDaySchedule(value, {
-                          closingTime: parseTime(event.currentTarget.value),
-                        })
-                      }
-                      required
-                    />
+                    <span className={styles.timeInputWrapper}>
+                      <input
+                        className={styles.timeInput}
+                        type="time"
+                        step={SCHEDULE_INPUT_STEP_SECONDS}
+                        value={formatTime(dayConfig.closingTime)}
+                        onChange={(event) =>
+                          updateDaySchedule(value, {
+                            closingTime: parseTime(event.currentTarget.value),
+                          })
+                        }
+                        required
+                      />
+                      <svg
+                        className={styles.timeInputIcon}
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                    </span>
                   </label>
                 </div>
               )}

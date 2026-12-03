@@ -195,6 +195,7 @@
 .hoursGrid label {
   display: grid;
   gap: var(--space-1);
+  min-width: 0;
   color: var(--color-ink);
   font-size: var(--font-size-small);
   font-weight: 600;
@@ -257,6 +258,67 @@
 
 .hoursGrid input {
   min-width: 0;
+}
+
+.hoursGrid {
+  min-width: 0;
+}
+
+.timeInputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--control-height);
+  min-width: 0;
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-stone);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+}
+
+.timeInputWrapper:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-brown);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.hoursGrid input.timeInput {
+  display: block;
+  flex: 1 1 0;
+  width: 0;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.hoursGrid input.timeInput:focus-visible {
+  outline: none;
+}
+
+.timeInput::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: var(--space-3);
+  width: 1.25rem;
+  height: 1.25rem;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.timeInputIcon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-ink);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .categoriesAdminContainer {
