@@ -290,11 +290,18 @@
   min-width: 0;
   height: 100%;
   min-height: 0;
+  line-height: var(--control-height);
   box-sizing: border-box;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+.timeInput::-webkit-date-and-time-value {
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 
 .hoursGrid input.timeInput:focus-visible {
