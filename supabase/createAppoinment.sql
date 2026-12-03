@@ -3,8 +3,7 @@ create sequence if not exists public.appointment_reservation_code_seq
 
 create table if not exists public.appointment_reservations (
   id uuid primary key,
-  reservation_code bigint not null
-    default nextval('public.appointment_reservation_code_seq'::regclass),
+  reservation_code bigint not null,
   appointment_date date not null,
   start_time time without time zone not null,
   duration_minutes integer not null check (duration_minutes >= 15),
@@ -81,7 +80,7 @@ from public.appointment_reservations;
 
 alter table public.appointment_reservations
   alter column reservation_code
-    set default nextval('public.appointment_reservation_code_seq'::regclass),
+    drop default,
   alter column reservation_code set not null,
   alter column status set default 'confirmed',
   drop column if exists talo_payment_id,
@@ -130,6 +129,9 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_reservation_code bigint;
+  v_attempt integer;
 begin
   if p_appointment_id is null
     or p_appointment_date is null
@@ -151,34 +153,45 @@ begin
 
   perform pg_advisory_xact_lock(hashtext(p_appointment_date::text));
 
-  return query
-  insert into public.appointment_reservations as reservations (
-    id,
-    reservation_code,
-    appointment_date,
-    start_time,
-    duration_minutes,
-    service_ids,
-    total_price,
-    customer_name,
-    customer_email,
-    customer_phone,
-    calendar_event_id
-  )
-  values (
-    p_appointment_id,
-    default,
-    p_appointment_date,
-    p_start_time,
-    p_duration_minutes,
-    p_service_ids,
-    p_total_price,
-    trim(p_customer_name),
-    trim(p_customer_email),
-    trim(p_customer_phone),
-    p_calendar_event_id
-  )
-  returning reservations.id, reservations.reservation_code;
+  for v_attempt in 1..20 loop
+    v_reservation_code := floor(random() * 900000)::bigint + 100000;
+
+    begin
+      return query
+      insert into public.appointment_reservations as reservations (
+        id,
+        reservation_code,
+        appointment_date,
+        start_time,
+        duration_minutes,
+        service_ids,
+        total_price,
+        customer_name,
+        customer_email,
+        customer_phone,
+        calendar_event_id
+      )
+      values (
+        p_appointment_id,
+        v_reservation_code,
+        p_appointment_date,
+        p_start_time,
+        p_duration_minutes,
+        p_service_ids,
+        p_total_price,
+        trim(p_customer_name),
+        trim(p_customer_email),
+        trim(p_customer_phone),
+        p_calendar_event_id
+      )
+      returning reservations.id, reservations.reservation_code;
+      return;
+    exception when unique_violation then
+      if v_attempt = 20 then
+        raise;
+      end if;
+    end;
+  end loop;
 end;
 $$;
 
