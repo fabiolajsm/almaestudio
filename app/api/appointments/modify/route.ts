@@ -244,6 +244,8 @@ export async function POST(request: Request) {
         serviceName: newCalendarUpdate.serviceNames.join(" + "),
         dateLabel: formatAppointmentDate(updatedAppointment.date),
         timeLabel: `${updatedAppointment.time} hs`,
+        studioAddress: settings.location?.addressText ?? "",
+        studioMapsUrl: settings.location?.mapsUrl,
         priceLabel: `$ ${new Intl.NumberFormat("es-AR").format(updatedAppointment.totalPrice)}`,
       });
     } catch (error) {

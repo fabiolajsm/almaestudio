@@ -118,6 +118,8 @@ export async function POST(request: Request) {
         serviceName,
         dateLabel: formatAppointmentDate(appointment.appointment_date),
         timeLabel: `${appointment.start_time.slice(0, 5)} hs`,
+        studioAddress: settings.location?.addressText ?? "",
+        studioMapsUrl: settings.location?.mapsUrl,
         priceLabel: `$ ${new Intl.NumberFormat("es-AR").format(appointment.total_price)}`,
       });
     } catch (error) {

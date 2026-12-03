@@ -11,8 +11,9 @@ export interface AppointmentNotificationInput {
   serviceName: string;
   dateLabel: string;
   timeLabel: string;
+  studioAddress: string;
+  studioMapsUrl?: string;
   priceLabel?: string;
-  notes?: string;
 }
 
 const THEME = {
@@ -181,11 +182,14 @@ function buildDetails(
     });
   }
 
-  if (input.notes) {
+  if (input.studioAddress) {
+    const addressHtml = escapeHtml(input.studioAddress);
     items.push({
-      label: "Notas",
-      valueHtml: `<span style="font-weight:400;">${escapeHtml(input.notes)}</span>`,
-      text: `Notas: ${input.notes}`,
+      label: "Ubicación",
+      valueHtml: input.studioMapsUrl
+        ? `<a href="${escapeHtml(input.studioMapsUrl)}" style="color:${THEME.ink};text-decoration:underline;">${addressHtml}</a>`
+        : addressHtml,
+      text: `Ubicación: ${input.studioAddress}`,
     });
   }
 
