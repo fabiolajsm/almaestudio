@@ -1,7 +1,25 @@
-import Link from "next/link";
+"use client";
+
+import Link, { useLinkStatus } from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 import type { SuccessStateProps } from "@/app/Appoinments/types";
+import Loading from "@/components/Loading";
 import styles from "./SuccessState.module.css";
+
+function SuccessStateActionContent({ actionLabel }: { actionLabel: string }) {
+  const { pending } = useLinkStatus();
+
+  if (pending) {
+    return <Loading label="Volviendo..." inline />;
+  }
+
+  return (
+    <>
+      {actionLabel}
+      <FiArrowRight aria-hidden="true" />
+    </>
+  );
+}
 
 export default function SuccessState({
   icon,
@@ -24,8 +42,7 @@ export default function SuccessState({
         <h2>{title}</h2>
         <p>{description}</p>
         <Link className="primary-button" href={actionHref}>
-          {actionLabel}
-          <FiArrowRight aria-hidden="true" />
+          <SuccessStateActionContent actionLabel={actionLabel} />
         </Link>
       </div>
     </section>

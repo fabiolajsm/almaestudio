@@ -19,7 +19,8 @@ export default function LocationEditor({
     <section className={styles.settingsSection}>
       <h2 className={styles.optionSelectedTitle}>Ubicación</h2>
       <p className={styles.optionSelectedDescription}>
-        Editá el texto de la dirección y el enlace para insertar el mapa.
+        Editá el texto de la dirección y el enlace que se usa para el mapa y
+        las reseñas de Google Maps.
       </p>
       <div className={`surface-card ${styles.serviceCard}`}>
         <label>

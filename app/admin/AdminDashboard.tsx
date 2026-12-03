@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FiLogOut, FiSave } from "react-icons/fi";
 import {
   DEFAULT_ADMIN_CLOSING_TIME,
@@ -54,12 +54,17 @@ function normalizeSettings(
       instagram: extended.social?.instagram ?? "",
       whatsapp: extended.social?.whatsapp ?? "",
       tiktok: extended.social?.tiktok ?? "",
+      googleReviews: extended.social?.googleReviews ?? "",
     },
     location: {
       addressText: extended.location?.addressText ?? "",
       mapsUrl: extended.location?.mapsUrl ?? "",
     },
   };
+}
+
+function isAdminSection(value: string | null): value is AdminSection {
+  return SECTION_OPTIONS.some((section) => section.value === value);
 }
 
 export default function AdminDashboard({
@@ -73,14 +78,32 @@ export default function AdminDashboard({
   const [settings, setSettings] =
     useState<ExtendedAppointmentSettings>(savedSettings);
   const [activeSection, setActiveSection] = useState<AdminSection>("services");
+  const [hasRestoredActiveSection, setHasRestoredActiveSection] =
+    useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
+  const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
   const [hasValidatedSettings, setHasValidatedSettings] = useState(false);
   const [settingsValidationError, setSettingsValidationError] =
     useState<AdminSettingsValidationError | null>(null);
   const [message, setMessage] = useState("");
   const [refreshAfterMessage, setRefreshAfterMessage] = useState(false);
+  const hasChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings);
+
+  useEffect(() => {
+    const storedSection = window.sessionStorage.getItem("admin-active-section");
+    if (isAdminSection(storedSection)) {
+      setActiveSection(storedSection);
+    }
+    setHasRestoredActiveSection(true);
+  }, []);
+
+  useEffect(() => {
+    if (hasRestoredActiveSection) {
+      window.sessionStorage.setItem("admin-active-section", activeSection);
+    }
+  }, [activeSection, hasRestoredActiveSection]);
 
   function updateSettings(partial: Partial<ExtendedAppointmentSettings>) {
     const updatedSettings = { ...settings, ...partial };
@@ -222,8 +245,8 @@ export default function AdminDashboard({
           <button
             type="button"
             className="secondary-button"
-            onClick={discardChanges}
-            disabled={isLoading}
+            onClick={() => setIsDiscardDialogOpen(true)}
+            disabled={isLoading || !hasChanges}
           >
             Descartar cambios
           </button>
@@ -248,6 +271,15 @@ export default function AdminDashboard({
         isBusy={isLoading}
         onConfirm={() => void saveSettings()}
         onCancel={() => setIsConfirmDialogOpen(false)}
+      />
+      <ConfirmDialog
+        isOpen={isDiscardDialogOpen}
+        title="Descartar cambios"
+        description="¿Querés descartar los cambios no guardados?"
+        confirmText="Sí, descartar"
+        cancelText="Seguir editando"
+        onConfirm={discardChanges}
+        onCancel={() => setIsDiscardDialogOpen(false)}
       />
     </main>
   );
@@ -309,7 +341,7 @@ export default function AdminDashboard({
       setSavedSettings(normalized);
       setSettings(normalized);
       setMessage("Los cambios se guardaron correctamente.");
-      setRefreshAfterMessage(true);
+      setRefreshAfterMessage(activeSection === "services");
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -323,12 +355,11 @@ export default function AdminDashboard({
   }
 
   function discardChanges() {
-    if (window.confirm("¿Querés descartar los cambios no guardados?")) {
-      setSettings(savedSettings);
-      setHasValidatedSettings(false);
-      setSettingsValidationError(null);
-      setMessage("Se descartaron los cambios.");
-    }
+    setSettings(savedSettings);
+    setHasValidatedSettings(false);
+    setSettingsValidationError(null);
+    setIsDiscardDialogOpen(false);
+    setMessage("Se descartaron los cambios.");
   }
 
   function dismissMessage() {

@@ -103,8 +103,15 @@ a {
   color: var(--color-ink);
 }
 
-.secondary-button:hover {
+.secondary-button:hover:not(:disabled) {
   background: var(--color-cream);
+}
+
+.secondary-button:disabled {
+  border-color: var(--color-stone);
+  background: var(--color-cream);
+  color: var(--color-brown);
+  cursor: not-allowed;
 }
 
 .primary-button:focus-visible,

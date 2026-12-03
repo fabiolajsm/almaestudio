@@ -78,25 +78,26 @@ export default function SearchAppointment({
     useState<AppointmentSearchResult | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [hasAttemptedSearch, setHasAttemptedSearch] = useState(false);
   const credentialsValidation = validateAppointmentLookupCredentials({
     reservationCode,
     email,
   });
-  const credentialsError =
-    reservationCode || email.trim()
-      ? credentialsValidation.success
-        ? ""
-        : credentialsValidation.error
-      : "";
-  const visibleMessage = message || credentialsError;
+  const visibleMessage =
+    message ||
+    (hasAttemptedSearch && !credentialsValidation.success
+      ? credentialsValidation.error
+      : "");
 
   async function findAppointment(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!credentialsValidation.success) {
-      setMessage(credentialsValidation.error);
+      setHasAttemptedSearch(true);
+      setMessage("");
       return;
     }
 
+    setHasAttemptedSearch(false);
     setIsBusy(true);
     setMessage("");
 
@@ -138,6 +139,7 @@ export default function SearchAppointment({
     setReservationCode("");
     setEmail("");
     setMessage("");
+    setHasAttemptedSearch(false);
     onSearchAnother?.();
   }
 
@@ -188,6 +190,7 @@ export default function SearchAppointment({
                   setReservationCode(
                     event.currentTarget.value.replace(NON_DIGIT_PATTERN, ""),
                   );
+                  setHasAttemptedSearch(false);
                   setMessage("");
                 }}
                 required
@@ -204,6 +207,7 @@ export default function SearchAppointment({
                 value={email}
                 onChange={(event) => {
                   setEmail(event.currentTarget.value);
+                  setHasAttemptedSearch(false);
                   setMessage("");
                 }}
                 required
@@ -217,9 +221,7 @@ export default function SearchAppointment({
             <button
               type="submit"
               className={`primary-button ${styles.searchButton}`}
-              disabled={
-                isBusy || !credentialsValidation.success
-              }
+              disabled={isBusy}
             >
               {isBusy ? (
                 <Loading label="Buscando turno..." inline />

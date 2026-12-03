@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { FiArrowRight, FiCalendar,  FiX } from "react-icons/fi";
+import { FiCalendar, FiX } from "react-icons/fi";
 import { GoPencil } from "react-icons/go";
 import type { ActionCardProps } from "./types";
 import styles from "./ActionCard.module.css";
+import ActionCardLinkStatus from "./ActionCardLinkStatus";
 
 const cardMeta = [
   { label: "AGENDAR", Icon: FiCalendar },
@@ -27,9 +28,7 @@ export function ActionCard({ card, index }: ActionCardProps) {
         <p>{card.description}</p>
       </div>
       <Link className={styles.link} href={card.href} aria-label={card.label}>
-        <span className={styles.arrow} aria-hidden="true">
-          <FiArrowRight />
-        </span>
+        <ActionCardLinkStatus />
       </Link>
     </article>
   );

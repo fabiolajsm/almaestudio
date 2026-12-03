@@ -71,6 +71,21 @@
   transition: transform .2s ease;
 }
 
+.pending {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: action-card-spin .75s linear infinite;
+}
+
+@keyframes action-card-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .link:hover .arrow {
   transform: translateX(4px);
 }

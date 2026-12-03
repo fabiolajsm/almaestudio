@@ -31,6 +31,7 @@ export type AppointmentSocialSettings = {
   instagram?: string;
   whatsapp?: string;
   tiktok?: string;
+  googleReviews?: string;
 };
 
 export type AppointmentLocationSettings = {

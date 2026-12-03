@@ -14,6 +14,7 @@ import {
   MIN_APPOINTMENT_SERVICES,
   MAX_SCHEDULE_MINUTES,
   MIN_SCHEDULE_MINUTES,
+  PHONE_PATTERN,
   SCHEDULE_MINUTE_INCREMENT,
   SERVICE_DESCRIPTION_MAX_LENGTH,
   SERVICE_DURATION_MINUTES,
@@ -46,12 +47,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parseSocialSettings(value: unknown) {
   if (value === undefined) {
-    return { instagram: "", whatsapp: "", tiktok: "" };
+    return {
+      instagram: "",
+      whatsapp: "",
+      tiktok: "",
+      googleReviews: "",
+    };
   }
   if (!isRecord(value)) return null;
 
   const social: Record<string, string> = {};
-  for (const field of ["instagram", "whatsapp", "tiktok"] as const) {
+  for (const field of [
+    "instagram",
+    "whatsapp",
+    "tiktok",
+    "googleReviews",
+  ] as const) {
     const entry = value[field] ?? "";
     if (
       typeof entry !== "string" ||
@@ -59,7 +70,11 @@ function parseSocialSettings(value: unknown) {
     ) {
       return null;
     }
-    social[field] = entry.trim();
+    const trimmedEntry = entry.trim();
+    social[field] =
+      field === "whatsapp" && PHONE_PATTERN.test(trimmedEntry)
+        ? trimmedEntry.replace(/\D/g, "")
+        : trimmedEntry;
   }
   return social;
 }

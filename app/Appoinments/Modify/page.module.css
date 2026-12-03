@@ -6,6 +6,13 @@
   color: var(--color-ink);
 }
 
+.message {
+  margin: 0 auto var(--space-4);
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+  text-align: center;
+}
+
 .modifyTitle {
   font-family: var(--font-seasons);
   font-size: var(--font-size-large-mobile);

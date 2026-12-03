@@ -30,6 +30,8 @@ export const ERROR_MESSAGES = {
   INVALID_RESERVATION_CODE: "El código de reserva ingresado no es válido.",
   APPOINTMENT_NOT_FOUND:
     "Lo sentimos. No se pudo encontrar el turno. Intentá nuevamente.",
+  APPOINTMENT_ALREADY_PASSED:
+    "Lo sentimos. Este turno ya pasó. No es posible modificarlo ni cancelarlo.",
 };
 
 export const CREATE_STEPS = ["Servicio", "Día y hora", "Contacto"];

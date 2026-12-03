@@ -255,10 +255,24 @@ export function isValidMapsUrl(value: string) {
 
   try {
     const url = new URL(mapsUrl);
+    const hostname = url.hostname.toLocaleLowerCase();
     return (
       url.protocol === "https:" &&
-      (url.hostname === "google.com" ||
-        url.hostname.endsWith(".google.com"))
+      (hostname === "maps.app.goo.gl" ||
+        hostname === "google.com" ||
+        hostname.endsWith(".google.com"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isValidGoogleFormUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      (url.hostname === "forms.gle" || url.hostname === "docs.google.com")
     );
   } catch {
     return false;
@@ -456,6 +470,18 @@ export function validateAdminSettings(
     return {
       section: "social",
       message: "Ingresá un usuario o enlace válido de TikTok.",
+    };
+  }
+
+  const googleReviews = social.googleReviews?.trim() ?? "";
+  if (
+    googleReviews &&
+    (googleReviews.length > SOCIAL_VALUE_MAX_LENGTH ||
+      !isValidGoogleFormUrl(googleReviews))
+  ) {
+    return {
+      section: "social",
+      message: "Ingresá un enlace HTTPS válido al formulario de reseñas.",
     };
   }
 

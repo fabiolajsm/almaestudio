@@ -17,6 +17,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import SuccessState from "../components/SuccessState";
 import styles from "./page.module.css";
 import { ERROR_MESSAGES } from "@/app/constants";
+import { isAppointmentInPast } from "../appointmentDates";
 
 export default function DeleteAppointmentPage() {
   const { settings, error: settingsError } = useAppointmentSettings();
@@ -28,6 +29,9 @@ export default function DeleteAppointmentPage() {
   const [isCancelled, setIsCancelled] = useState(false);
   const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
   const [message, setMessage] = useState("");
+  const isPastAppointment =
+    appointment !== null &&
+    isAppointmentInPast(appointment.appointmentDate, appointment.startTime);
 
   return (
     <main className="site-shell">
@@ -68,7 +72,13 @@ export default function DeleteAppointmentPage() {
             </p>
           )}
 
-          {appointment && (
+          {isPastAppointment && (
+            <p className={styles.error} role="alert">
+              {ERROR_MESSAGES.APPOINTMENT_ALREADY_PASSED}
+            </p>
+          )}
+
+          {appointment && !isPastAppointment && (
             <section
               className={`surface-card ${styles.confirmation}`}
               aria-label="Cancelar turno encontrado"
@@ -103,16 +113,18 @@ export default function DeleteAppointmentPage() {
             </section>
           )}
 
-          <ConfirmDialog
-            isOpen={showCancelConfirmation}
-            title="¿Estás segura de cancelar el turno?"
-            cancelText="No, mantener mi turno"
-            confirmText="Sí, confirmo"
-            isBusy={isBusy}
-            onCancel={() => setShowCancelConfirmation(false)}
-            onConfirm={() => void cancelAppointment()}
-            confirmButtonClassName={styles.cancelButton}
-          />
+          {appointment && !isPastAppointment && (
+            <ConfirmDialog
+              isOpen={showCancelConfirmation}
+              title="¿Estás segura de cancelar el turno?"
+              cancelText="No, mantener mi turno"
+              confirmText="Sí, confirmo"
+              isBusy={isBusy}
+              onCancel={() => setShowCancelConfirmation(false)}
+              onConfirm={() => void cancelAppointment()}
+              confirmButtonClassName={styles.cancelButton}
+            />
+          )}
         </>
       )}
     </main>
@@ -136,6 +148,15 @@ export default function DeleteAppointmentPage() {
   }
 
   async function cancelAppointment() {
+    if (
+      appointment &&
+      isAppointmentInPast(appointment.appointmentDate, appointment.startTime)
+    ) {
+      setMessage(ERROR_MESSAGES.APPOINTMENT_ALREADY_PASSED);
+      setShowCancelConfirmation(false);
+      return;
+    }
+
     setIsBusy(true);
     setMessage("");
 

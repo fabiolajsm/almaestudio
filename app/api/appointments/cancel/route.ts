@@ -8,11 +8,14 @@ import {
   deleteCalendarAppointment,
   GoogleCalendarIntegrationError,
 } from "@/lib/googleCalendar";
-import { formatAppointmentDate } from "@/app/Appoinments/appointmentDates";
+import {
+  formatAppointmentDate,
+  isAppointmentInPast,
+} from "@/app/Appoinments/appointmentDates";
 import { getAppointmentSettings } from "@/lib/appointmentSettings";
 import { notifyAppointmentChange } from "@/lib/appointmentMailer";
 import { validateAppointmentLookupCredentials } from "@/app/validations";
-import { MAX_LOOKUP_REQUEST_BYTES } from "@/app/constants";
+import { ERROR_MESSAGES, MAX_LOOKUP_REQUEST_BYTES } from "@/app/constants";
 
 export const runtime = "nodejs";
 
@@ -69,6 +72,18 @@ export async function POST(request: Request) {
       return Response.json(
         { error: "No encontramos una reserva activa con esos datos." },
         { status: 404 },
+      );
+    }
+
+    if (
+      isAppointmentInPast(
+        appointment.appointment_date,
+        appointment.start_time,
+      )
+    ) {
+      return Response.json(
+        { error: ERROR_MESSAGES.APPOINTMENT_ALREADY_PASSED },
+        { status: 409, headers: { "Cache-Control": "no-store" } },
       );
     }
 

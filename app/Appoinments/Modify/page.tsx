@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { MIN_APPOINTMENT_SERVICES } from "@/app/constants";
+import {
+  ERROR_MESSAGES,
+  MIN_APPOINTMENT_SERVICES,
+} from "@/app/constants";
 import { FiArrowLeft, FiCheck } from "react-icons/fi";
 import { FaRegCalendarAlt } from "react-icons/fa";
 import AppointmentHeader from "../components/AppointmentHeader";
@@ -21,6 +24,7 @@ import SuccessState from "../components/SuccessState";
 import {
   getArgentinaDateKey,
   getNextAppointmentDate,
+  isAppointmentInPast,
 } from "../appointmentDates";
 import styles from "./page.module.css";
 
@@ -70,6 +74,9 @@ export default function ModifyAppointmentPage() {
     (total, service) => total + service.duration,
     0,
   );
+  const isPastAppointment =
+    appointment !== null &&
+    isAppointmentInPast(appointment.appointmentDate, appointment.startTime);
 
   // Comparamos si hubo cambios reales respecto al turno original
   const hasChanges = appointment
@@ -118,7 +125,13 @@ export default function ModifyAppointmentPage() {
             </p>
           )}
 
-          {appointment && (
+          {isPastAppointment && (
+            <p className={styles.message} role="alert">
+              {ERROR_MESSAGES.APPOINTMENT_ALREADY_PASSED}
+            </p>
+          )}
+
+          {appointment && !isPastAppointment && (
             <section
               id="edit-appointment"
               className={`surface-card ${styles.modifyContainer}`}
@@ -217,22 +230,33 @@ export default function ModifyAppointmentPage() {
             </section>
           )}
 
-          <ConfirmDialog
-            isOpen={showModifyConfirmation}
-            title="¿Confirmar los cambios en el turno?"
-            description="Se actualizarán los servicios y/o el horario de tu reserva."
-            cancelText="Volver a revisar"
-            confirmText="Sí, guardar cambios"
-            isBusy={isBusy}
-            onCancel={() => setShowModifyConfirmation(false)}
-            onConfirm={() => void submitAppointmentAction()}
-          />
+          {appointment && !isPastAppointment && (
+            <ConfirmDialog
+              isOpen={showModifyConfirmation}
+              title="¿Confirmar los cambios en el turno?"
+              description="Se actualizarán los servicios y/o el horario de tu reserva."
+              cancelText="Volver a revisar"
+              confirmText="Sí, guardar cambios"
+              isBusy={isBusy}
+              onCancel={() => setShowModifyConfirmation(false)}
+              onConfirm={() => void submitAppointmentAction()}
+            />
+          )}
         </>
       )}
     </main>
   );
 
   async function submitAppointmentAction() {
+    if (
+      appointment &&
+      isAppointmentInPast(appointment.appointmentDate, appointment.startTime)
+    ) {
+      setMessage(ERROR_MESSAGES.APPOINTMENT_ALREADY_PASSED);
+      setShowModifyConfirmation(false);
+      return;
+    }
+
     setIsBusy(true);
     setMessage("");
 

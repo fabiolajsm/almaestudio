@@ -121,6 +121,41 @@ values
   ('default', '08:00', '22:00', array[1, 2, 3, 4, 5, 6]::smallint[])
 on conflict (id) do nothing;
 
+update public.appointment_business_hours
+set social = jsonb_set(
+    (
+      jsonb_build_object(
+        'instagram', 'https://www.instagram.com/almaestudio.ar',
+        'whatsapp', '5491176606137',
+        'tiktok', 'https://www.tiktok.com/@almaestudio.ar',
+        'googleReviews', 'https://forms.gle/auAq7yvacY5PmDJE7'
+      ) || coalesce(social, '{}'::jsonb)
+    ) - 'googleMapsReviews',
+    '{whatsapp}',
+    to_jsonb(
+      regexp_replace(
+        coalesce(social->>'whatsapp', '5491176606137'),
+        '[^0-9]',
+        '',
+        'g'
+      )
+    ),
+    true
+  )
+where id = 'default'
+  and (
+    not (
+      coalesce(social, '{}'::jsonb) ?& array[
+        'instagram',
+        'whatsapp',
+        'tiktok',
+        'googleReviews'
+      ]
+    )
+    or (social->>'whatsapp') ~ '[^0-9]'
+    or coalesce(social, '{}'::jsonb) ? 'googleMapsReviews'
+  );
+
 insert into public.appointment_services
   (id, name, description, category, duration_minutes, price, sort_order)
 values

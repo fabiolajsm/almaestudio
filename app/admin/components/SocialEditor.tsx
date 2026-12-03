@@ -1,6 +1,6 @@
 "use client";
 
-import { SOCIAL_VALUE_MAX_LENGTH } from "@/app/constants";
+import { PHONE_MAX_DIGITS, SOCIAL_VALUE_MAX_LENGTH } from "@/app/constants";
 import type { SocialEditorProps, SocialSettings } from "../types";
 import styles from "../page.module.css";
 
@@ -20,13 +20,18 @@ export default function SocialEditor({ social, onChange }: SocialEditorProps) {
       </p>
       <div className={`surface-card ${styles.serviceCard}`}>
         <label>
-          WhatsApp (número con código de país, ej: +54911...)
+          WhatsApp (solo números con código de país, ej: 54911...)
           <input
             type="tel"
-            placeholder="+54 9 11 1234-5678"
-            maxLength={SOCIAL_VALUE_MAX_LENGTH}
+            placeholder="5491176606137"
+            maxLength={PHONE_MAX_DIGITS}
             value={social?.whatsapp ?? ""}
-            onChange={(event) => updateField("whatsapp", event.currentTarget.value)}
+            onChange={(event) =>
+              updateField(
+                "whatsapp",
+                event.currentTarget.value.replace(/\D/g, ""),
+              )
+            }
           />
         </label>
         <label>
@@ -47,6 +52,18 @@ export default function SocialEditor({ social, onChange }: SocialEditorProps) {
             maxLength={SOCIAL_VALUE_MAX_LENGTH}
             value={social?.tiktok ?? ""}
             onChange={(event) => updateField("tiktok", event.currentTarget.value)}
+          />
+        </label>
+        <label>
+          Formulario de reseñas de Google
+          <input
+            type="url"
+            placeholder="https://forms.gle/idDelFormulario"
+            maxLength={SOCIAL_VALUE_MAX_LENGTH}
+            value={social?.googleReviews ?? ""}
+            onChange={(event) =>
+              updateField("googleReviews", event.currentTarget.value)
+            }
           />
         </label>
       </div>
